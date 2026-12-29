@@ -19,6 +19,7 @@ import { importImage, importPage } from './import';
 import { suggestCoverEmojis } from './emojiSuggest';
 import { importPhoto } from './photoImport';
 import { ogImageResponse, publicRecipePage } from './og';
+import { resetPage } from './reset';
 
 export interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -56,6 +57,7 @@ interface DexieUser {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === '/api/reset' && request.method === 'GET') return resetPage();
     if (!url.pathname.startsWith('/api/')) {
       try {
         if (url.pathname.startsWith('/og/')) return await ogImageResponse(url, env);

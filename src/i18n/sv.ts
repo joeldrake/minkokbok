@@ -99,6 +99,7 @@ export default {
     linkCopied: "Länken är kopierad",
     copyIngredients: "Kopiera ingredienser",
     ingredientsCopied: "Ingredienserna är kopierade",
+    print: "Skriv ut",
     public: "Visa på min publika sida",
     publicHint: "Publika recept syns för alla på {url}",
     publicNeedsLogin: "Logga in för att kunna dela recept publikt.",

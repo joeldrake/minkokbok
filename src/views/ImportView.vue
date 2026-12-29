@@ -196,31 +196,6 @@ const STATUS_VARIANT: Record<ItemStatus, string> = {
     <h1 class="wa-heading-2xl">{{ t('import.title') }}</h1>
 
     <section class="wa-stack wa-gap-m">
-      <h2 class="wa-heading-l">{{ t('import.url.title') }}</h2>
-      <p class="wa-color-text-quiet">{{ t('import.url.intro') }}</p>
-      <form v-if="cloudEnabled && isLoggedIn" class="wa-cluster wa-gap-s wa-align-items-end" @submit.prevent="onImportUrl">
-        <wa-input
-          inputmode="url"
-          class="url-input"
-          :label="t('import.url.label')"
-          :placeholder="t('import.url.placeholder')"
-          :value="pageUrl"
-          required
-          @input="pageUrl = inputValue($event)"
-        ></wa-input>
-        <wa-button type="submit" variant="brand" :loading="fetching">{{ t('import.url.submit') }}</wa-button>
-      </form>
-      <wa-callout v-else variant="neutral" size="s">
-        <wa-icon slot="icon" name="circle-info"></wa-icon>
-        {{ t('import.url.needsLogin') }}
-      </wa-callout>
-      <wa-callout v-if="urlError" variant="danger" size="s">
-        <wa-icon slot="icon" name="triangle-exclamation"></wa-icon>
-        {{ urlError }}
-      </wa-callout>
-    </section>
-
-    <section class="wa-stack wa-gap-m">
       <h2 class="wa-heading-l">{{ t('import.photo.title') }}</h2>
       <p class="wa-color-text-quiet">{{ t('import.photo.intro') }}</p>
       <template v-if="cloudEnabled && isLoggedIn && canPublish">
@@ -266,6 +241,31 @@ const STATUS_VARIANT: Record<ItemStatus, string> = {
       <wa-callout v-if="photoError" variant="danger" size="s">
         <wa-icon slot="icon" name="triangle-exclamation"></wa-icon>
         {{ photoError }}
+      </wa-callout>
+    </section>
+
+    <section class="wa-stack wa-gap-m">
+      <h2 class="wa-heading-l">{{ t('import.url.title') }}</h2>
+      <p class="wa-color-text-quiet">{{ t('import.url.intro') }}</p>
+      <form v-if="cloudEnabled && isLoggedIn" class="wa-cluster wa-gap-s wa-align-items-end" @submit.prevent="onImportUrl">
+        <wa-input
+          inputmode="url"
+          class="url-input"
+          :label="t('import.url.label')"
+          :placeholder="t('import.url.placeholder')"
+          :value="pageUrl"
+          required
+          @input="pageUrl = inputValue($event)"
+        ></wa-input>
+        <wa-button type="submit" variant="brand" :loading="fetching">{{ t('import.url.submit') }}</wa-button>
+      </form>
+      <wa-callout v-else variant="neutral" size="s">
+        <wa-icon slot="icon" name="circle-info"></wa-icon>
+        {{ t('import.url.needsLogin') }}
+      </wa-callout>
+      <wa-callout v-if="urlError" variant="danger" size="s">
+        <wa-icon slot="icon" name="triangle-exclamation"></wa-icon>
+        {{ urlError }}
       </wa-callout>
     </section>
 

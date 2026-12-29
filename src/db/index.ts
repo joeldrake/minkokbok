@@ -14,7 +14,8 @@ export const PUBLIC_REALM = 'rlm-public';
 export const ROLES = { member: 'member', admin: 'admin' } as const;
 export type Role = (typeof ROLES)[keyof typeof ROLES];
 
-const databaseUrl = import.meta.env.VITE_DEXIE_CLOUD_URL as string | undefined;
+// Utan avslutande snedstreck, annars anropar Dexie Cloud t.ex. https://…//sync
+const databaseUrl = (import.meta.env.VITE_DEXIE_CLOUD_URL as string | undefined)?.trim().replace(/\/+$/, '');
 
 /** Utan Dexie Cloud-URL körs appen helt lokalt, utan inloggning och synk. */
 export const cloudEnabled = Boolean(databaseUrl);

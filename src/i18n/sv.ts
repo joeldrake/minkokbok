@@ -34,6 +34,7 @@ export default {
     following: "Kockar du följer",
     followingEmpty:
       "Du följer inga kockar än. Sök upp någon och tryck på Följ.",
+    findMore: "Hitta fler",
     latest: "Nytt från kockar du följer",
     saved: "Sparade recept",
     savedEmpty:

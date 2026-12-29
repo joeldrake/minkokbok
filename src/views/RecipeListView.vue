@@ -201,7 +201,14 @@ function initialsOf(name: string) {
 
       <template v-else>
         <section class="wa-stack wa-gap-m">
-          <h2 class="on-linen wa-heading-l">{{ t('list.following') }}</h2>
+          <div class="wa-split wa-gap-m">
+            <h2 class="on-linen wa-heading-l">{{ t('list.following') }}</h2>
+            <!-- Utan följda kockar finns knappen i rutan under -->
+            <wa-button v-if="others.cooks.length" variant="brand" size="s" @click="router.push({ name: 'find' })">
+              <wa-icon slot="start" name="magnifying-glass"></wa-icon>
+              {{ t('list.findMore') }}
+            </wa-button>
+          </div>
           <div v-if="others.cooks.length" class="wa-cluster wa-gap-m">
             <RouterLink
               v-for="cook in others.cooks"

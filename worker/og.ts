@@ -12,7 +12,7 @@ const OG_WIDTH = 1200;
 const OG_HEIGHT = 630;
 
 /** Första delen av sökvägar som tillhör appen och aldrig är ett användarnamn. */
-const APP_PATHS = new Set(['recept', 'profil', 'admin', 'api', 'og', 'assets', 'icons', 'splash']);
+const APP_PATHS = new Set(['recept', 'profil', 'admin', 'api', 'og', 'assets', 'icons']);
 
 interface PublicProfile {
   username: string;

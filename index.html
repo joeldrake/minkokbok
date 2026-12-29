@@ -6,14 +6,10 @@
     <meta name="theme-color" content="#aebfa6" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Min Kokbok</title>
-    <!-- Lägg till på hemskärmen: egen app i helskärm (startskärmar läggs till av vite.config.ts) -->
+    <!-- På hemskärmen är sidan ett bokmärke som öppnas i webbläsaren, inte en egen app: utskrift fungerar inte i iOS helskärmsläge -->
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Min Kokbok" />
-    <!-- Sidan ritas under statusfältet, se safe-area i theme.css -->
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

@@ -19,7 +19,7 @@ Min Kokbok är en webbapp där man samlar sina recept, når dem snabbt från mob
 | Bilder            | Omslagsbilder som `Blob` i Dexie Cloud                   | Beslutat och byggt, verifieras i spike        |
 | Hosting           | Cloudflare (Workers static assets + Worker för `/api/*`) | Beslutat, ej deployat                         |
 | Publika adresser  | `/[användarnamn]/[slug]` med förhandsbild vid delning     | Byggt                                         |
-| Installation      | PWA (manifest, ikoner, iOS-startskärmar)                 | Byggt                                         |
+| Installation      | Bokmärke på hemskärmen (manifest, ikoner)                | Byggt                                         |
 | Import            | schema.org/JSON-LD via Worker, Claude API för bilder     | Webbsida, bilder och Markdown byggt           |
 | Språk             | Svenska, men all UI-text via `vue-i18n` från start       | Beslutat, byggt                               |
 
@@ -125,7 +125,7 @@ Tjänster som visar länkförhandsvisningar (Facebook, Slack, iMessage …) kör
 
 ### PWA
 
-Appen kan installeras på hemskärmen, med manifest, ikoner (även maskable) och startskärmar för iOS i ljust och mörkt läge. Bilderna skapas med `npm run pwa-assets`. Någon service worker för offline-cache av själva appen finns inte än. Datan fungerar redan offline via IndexedDB.
+Appen kan läggas på hemskärmen, med manifest och ikoner (även maskable). Den öppnas i den vanliga webbläsaren (`"display": "browser"`) och inte som egen app, eftersom utskrift inte fungerar i helskärmsläge på iOS. Ikonerna skapas med `npm run pwa-assets`. Någon service worker för offline-cache av själva appen finns inte än. Datan fungerar redan offline via IndexedDB.
 
 ### AI-import från bilder (byggt)
 

@@ -110,6 +110,10 @@ const ingredientGroups = computed(() => {
 });
 
 const shoppingList = computed(() => formatShoppingList(recipe.value?.ingredients ?? []));
+
+function printRecipe() {
+  window.print();
+}
 </script>
 
 <template>
@@ -137,7 +141,7 @@ const shoppingList = computed(() => formatShoppingList(recipe.value?.ingredients
         <RecipeCover v-if="recipe.cover" :cover="recipe.cover" class="cover" data-vt="cover" />
         <div class="title-row">
           <h1 class="title wa-heading-3xl"><span class="title-text" data-vt="title">{{ recipe.title }}</span></h1>
-          <div v-if="publicUrl || isOwner || canBookmark" class="title-actions" data-vt="actions">
+          <div class="title-actions" data-vt="actions">
             <wa-button
               v-if="canBookmark"
               :class="{ 'quiet-button': !isBookmarked }"
@@ -160,6 +164,15 @@ const shoppingList = computed(() => formatShoppingList(recipe.value?.ingredients
               :success-label="t('recipe.linkCopied')"
             ></wa-copy-button>
             <wa-button
+              class="quiet-button"
+              appearance="plain"
+              size="s"
+              :title="t('recipe.print')"
+              @click="printRecipe"
+            >
+              <wa-icon name="print" :label="t('recipe.print')"></wa-icon>
+            </wa-button>
+            <wa-button
               v-if="isOwner"
               class="quiet-button"
               appearance="plain"
@@ -177,7 +190,7 @@ const shoppingList = computed(() => formatShoppingList(recipe.value?.ingredients
         <p v-if="recipe.description" class="wa-body-l wa-color-text-quiet lead" data-vt="description">{{ recipe.description }}</p>
         <div
           v-if="recipe.prepMinutes || recipe.cookMinutes || recipe.servings || recipe.tags.length"
-          class="wa-cluster wa-gap-xs"
+          class="facts wa-cluster wa-gap-xs"
         >
           <wa-tag v-if="recipe.prepMinutes" appearance="filled" size="s">
             <wa-icon name="clock"></wa-icon>&nbsp;{{ t('recipe.prepShort', { n: recipe.prepMinutes }) }}
@@ -188,7 +201,7 @@ const shoppingList = computed(() => formatShoppingList(recipe.value?.ingredients
           <wa-tag v-if="recipe.servings" appearance="filled" size="s">
             <wa-icon name="utensils"></wa-icon>&nbsp;{{ t('recipe.servingsCount', { n: recipe.servings }, recipe.servings) }}
           </wa-tag>
-          <wa-tag v-for="tag in recipe.tags" :key="tag" variant="brand" appearance="filled" size="s">{{ tag }}</wa-tag>
+          <wa-tag v-for="tag in recipe.tags" :key="tag" class="category" variant="brand" appearance="filled" size="s">{{ tag }}</wa-tag>
         </div>
       </header>
 
@@ -414,5 +427,126 @@ const shoppingList = computed(() => formatShoppingList(recipe.value?.ingredients
   color: var(--wa-color-brand-on-quiet);
   font-family: var(--wa-font-family-heading);
   font-weight: var(--wa-font-weight-bold);
+}
+
+/*
+ * Utskrift på A4: bara receptet, med ingredienserna till vänster och stegen till höger.
+ * Resten av sidan (sidhuvud, omslagets linne, pappret) nollställs i theme.css.
+ */
+@media print {
+  .cover,
+  .title-actions,
+  .section-heading wa-copy-button,
+  .category {
+    display: none;
+  }
+
+  .recipe-paper {
+    overflow: visible;
+  }
+
+  .title-row {
+    --title-size: 22pt;
+  }
+
+  .lead {
+    font-size: 11pt;
+  }
+
+  /* Tid och portioner som vanlig text i stället för fyllda etiketter */
+  .facts {
+    column-gap: 1.5em;
+  }
+
+  .facts wa-tag {
+    block-size: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 10pt;
+  }
+
+  /* Block och float i stället för flex och grid, som Safari kan klippa av vid sidbrytningar */
+  article,
+  .recipe-body,
+  .recipe-body section,
+  .steps {
+    display: block;
+  }
+
+  .recipe-body {
+    margin-block-start: 7mm;
+  }
+
+  .recipe-body::after {
+    content: '';
+    display: block;
+    clear: both;
+  }
+
+  .recipe-body section:first-child {
+    float: inline-start;
+    inline-size: 35%;
+  }
+
+  .recipe-body section:last-child {
+    margin-inline-start: calc(35% + 8mm);
+  }
+
+  .recipe-body h2 {
+    margin-block-end: 3mm;
+    font-size: 14pt;
+  }
+
+  .recipe-body h3 {
+    margin-block: 4mm 1mm;
+    font-size: 11pt;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  .ingredients,
+  .steps {
+    font-size: 11pt;
+  }
+
+  .ingredients {
+    min-inline-size: 0;
+  }
+
+  .ingredients li {
+    margin-inline-start: 0;
+    grid-template-columns: 4.5em 1fr;
+    gap: 2mm;
+    padding-block: 1mm;
+    overflow-wrap: anywhere;
+    break-inside: avoid;
+  }
+
+  .steps li {
+    grid-template-columns: 1.5em 1fr;
+    gap: 2mm;
+    margin-block-end: 3mm;
+    line-height: 1.45;
+    break-inside: avoid;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .steps li::before {
+    display: block;
+    block-size: auto;
+    background: none;
+    color: inherit;
+  }
+
+  .source {
+    margin-block-start: 7mm;
+    font-size: 9pt;
+  }
 }
 </style>

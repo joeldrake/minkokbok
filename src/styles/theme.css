@@ -508,3 +508,62 @@ wa-page:has(> [slot='footer']) > main {
     opacity: 0;
   }
 }
+
+/*
+ * Utskrift: svart text på vitt A4-papper, även i mörkt läge. Omslagets linne, pappersarket och
+ * allt runt innehållet försvinner. Receptets egen layout i utskrift finns i RecipeView.vue.
+ */
+@page {
+  size: A4;
+  margin: 15mm;
+}
+
+@media print {
+  :root,
+  :root.wa-dark {
+    color-scheme: light;
+    --mk-paper: white;
+    --mk-paper-edge: #bbb;
+    --wa-color-text-normal: black;
+    --wa-color-text-quiet: #444;
+    --wa-color-text-link: black;
+  }
+
+  html,
+  body,
+  wa-page,
+  .page-content.narrow {
+    background: none;
+  }
+
+  /* wa-page är rutnät i fönsterhöjd, vilket annars ger tomma sidor och konstiga sidbrytningar */
+  wa-page::part(base),
+  wa-page::part(body),
+  wa-page::part(main),
+  wa-page::part(main-content) {
+    display: block;
+    min-block-size: 0;
+  }
+
+  wa-page::part(header),
+  wa-page::part(footer),
+  wa-page > :not(main),
+  wa-page > main > wa-callout,
+  .back-nav {
+    display: none;
+  }
+
+  /* !important: reglerna för skärmens luft runt pappret är mer specifika */
+  wa-page > main {
+    padding: 0 !important;
+  }
+
+  .page-content.narrow {
+    max-inline-size: none;
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}

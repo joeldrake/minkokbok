@@ -48,11 +48,14 @@
   --wa-color-text-normal: #1c2b3a;
   --wa-color-text-quiet: #4d5761;
 
-  /* Vävd struktur: två korsade lager trådbrus plus ett fint rutnät */
+  /*
+   * Vävd struktur: två korsade lager trådbrus plus ett fint rutnät. Rutnätet är en liten ruta som
+   * upprepas. Med repeating-linear-gradient över hela sidan ritar Safari breda ljusa ränder när den är hög.
+   */
   --mk-weave:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85 .012' numOctaves='2' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cfilter id='h'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)' opacity='.55'/%3E%3Crect width='100%25' height='100%25' filter='url(%23h)' opacity='.45'/%3E%3C/svg%3E"),
-    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.18) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.1) 0 1px, transparent 1px 3px);
+    linear-gradient(0deg, rgb(255 255 255 / 0.18) 1px, transparent 1px) 0 0 / 3px 3px,
+    linear-gradient(90deg, rgb(0 0 0 / 0.1) 1px, transparent 1px) 0 0 / 3px 3px;
   --mk-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.35'/%3E%3C/svg%3E");
 }
 

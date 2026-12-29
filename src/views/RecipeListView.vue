@@ -11,7 +11,7 @@ import RecipeCard from '../components/RecipeCard.vue';
 import { inputValue } from '../utils';
 import BreadLoader from '../components/BreadLoader.vue';
 
-/** Så många av de senaste recepten från kockar man följer visas. */
+/** Så många av de senaste recepten från kockar man följer visas på fliken Andras recept. På startfliken visas alla. */
 const LATEST_COUNT = 6;
 
 const { t } = useI18n();
@@ -35,7 +35,7 @@ const recipes = useLiveQuery(
   () => user.value?.userId,
 );
 
-/** Kockar man följer, deras senaste recept och recept man sparat med bokmärket. */
+/** Kockar man följer, deras recept (senast ändrat först) och recept man sparat med bokmärket. */
 const others = useLiveQuery(
   async () => {
     const followees = (await db.follows.toArray()).map((f) => f.followee);
@@ -44,19 +44,22 @@ const others = useLiveQuery(
     const saved = (await db.recipes.bulkGet(bookmarks.map((b) => b.recipeId))).flatMap((r) =>
       r && isPublic(r) ? [r] : [],
     );
-    const latest = followees.length
-      ? (await Promise.all(followees.map((id) => db.recipes.where('owner').equals(id).toArray())))
-          .flat()
-          .filter(isPublic)
-          .sort((a, b) => b.createdAt - a.createdAt)
-          .slice(0, LATEST_COUNT)
-      : [];
+    const followed = (
+      await Promise.all(
+        followees
+          .filter((id) => id !== db.cloud.currentUserId)
+          .map((id) => db.recipes.where('owner').equals(id).toArray()),
+      )
+    )
+      .flat()
+      .filter(isPublic)
+      .sort((a, b) => b.updatedAt - a.updatedAt);
     const owners = [...new Set([...followees, ...saved.map((r) => r.owner!)])];
     const profiles = new Map((await db.profiles.where('owner').anyOf(owners).toArray()).map((p) => [p.owner!, p]));
     const cooks = followees
       .flatMap((id) => profiles.get(id) ?? [])
       .sort((a, b) => a.displayName.localeCompare(b.displayName, 'sv'));
-    return { cooks, latest, saved, profiles };
+    return { cooks, followed, saved, profiles };
   },
   () => user.value?.userId,
 );
@@ -69,11 +72,15 @@ function matches(recipe: Recipe, q: string) {
 
 const q = computed(() => query.value.trim().toLowerCase());
 const filtered = computed(() => (q.value ? recipes.value?.filter((r) => matches(r, q.value)) : recipes.value));
-const filteredLatest = computed(() => others.value?.latest.filter((r) => !q.value || matches(r, q.value)) ?? []);
+const followed = computed(() => {
+  const all = others.value?.followed ?? [];
+  return tab.value === 'mine' ? all : all.slice(0, LATEST_COUNT);
+});
+const filteredFollowed = computed(() => followed.value.filter((r) => !q.value || matches(r, q.value)));
 const filteredSaved = computed(() => others.value?.saved.filter((r) => !q.value || matches(r, q.value)) ?? []);
 
 const showSearch = computed(() =>
-  tab.value === 'mine' ? Boolean(recipes.value?.length) : Boolean(others.value?.latest.length || others.value?.saved.length),
+  Boolean(followed.value.length || (tab.value === 'mine' ? recipes.value?.length : others.value?.saved.length)),
 );
 
 /** Det som visas på välkomstsidan. Import och delning kräver inloggning, alltså molnet. */
@@ -161,14 +168,11 @@ function initialsOf(name: string) {
               <wa-icon slot="start" name="plus"></wa-icon>
               {{ t('list.emptyAction') }}
             </wa-button>
-            <wa-button appearance="outlined" size="l" pill @click="router.push({ name: 'import' })">
-              <wa-icon slot="start" name="file-import"></wa-icon>
-              {{ t('list.emptyImport') }}
-            </wa-button>
           </div>
         </div>
 
-        <ul class="features wa-grid wa-gap-l">
+        <!-- Med recept från andra kockar under behövs ingen presentation, då syns recepten högre upp -->
+        <ul v-if="others && !followed.length" class="features wa-grid wa-gap-l">
           <li v-for="feature in features" :key="feature.key" class="wa-stack wa-gap-xs">
             <wa-icon :name="feature.icon" class="feature-icon"></wa-icon>
             <h3 class="wa-heading-m">{{ t(`list.emptyFeatures.${feature.key}.title`) }}</h3>
@@ -178,8 +182,7 @@ function initialsOf(name: string) {
       </section>
 
       <template v-else>
-        <p v-if="filtered?.length === 0" class="wa-color-text-quiet">{{ t('list.noMatches', { query }) }}</p>
-        <div class="wa-grid wa-gap-l recipe-grid">
+        <div v-if="filtered?.length" class="wa-grid wa-gap-l recipe-grid">
           <RecipeCard
             v-for="recipe in filtered"
             :key="recipe.id"
@@ -233,21 +236,26 @@ function initialsOf(name: string) {
             />
           </div>
         </section>
-
-        <section v-if="filteredLatest.length" class="wa-stack wa-gap-m">
-          <h2 class="on-linen wa-heading-l">{{ t('list.latest') }}</h2>
-          <div class="wa-grid wa-gap-l recipe-grid">
-            <RecipeCard
-              v-for="recipe in filteredLatest"
-              :key="recipe.id"
-              :recipe="recipe"
-              :to="publicRecipeRoute(recipe, authorOf(recipe)?.username)"
-              :author="authorOf(recipe)?.displayName"
-            />
-          </div>
-        </section>
       </template>
     </template>
+
+    <p v-if="tab === 'mine' && q && filtered?.length === 0 && !filteredFollowed.length" class="on-linen">
+      {{ t('list.noMatches', { query }) }}
+    </p>
+
+    <!-- Under de egna recepten, och sist på fliken Andras recept -->
+    <section v-if="recipes && filteredFollowed.length" class="wa-stack wa-gap-m">
+      <h2 class="on-linen wa-heading-l">{{ t('list.latest') }}</h2>
+      <div class="wa-grid wa-gap-l recipe-grid">
+        <RecipeCard
+          v-for="recipe in filteredFollowed"
+          :key="recipe.id"
+          :recipe="recipe"
+          :to="publicRecipeRoute(recipe, authorOf(recipe)?.username)"
+          :author="authorOf(recipe)?.displayName"
+        />
+      </div>
+    </section>
   </div>
 </template>
 

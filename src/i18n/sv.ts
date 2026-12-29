@@ -43,7 +43,6 @@ export default {
     emptyText:
       "Samla alla dina recept på ett ställe: mormors köttbullar, din vegetariska lasagne och den där kakan alla älskar. Alltid till hands, i mobilen, paddan eller på datorn.",
     emptyAction: "Lägg till ditt första recept",
-    emptyImport: "Importera recept",
     emptyFeatures: {
       write: {
         title: "Skriv in egna recept",

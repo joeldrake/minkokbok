@@ -380,6 +380,8 @@ function printRecipe() {
 .steps {
   font-family: var(--mk-font-serif);
   font-size: var(--mk-recipe-text);
+  /* Undvik att ett ensamt ord hamnar på sista raden */
+  text-wrap: pretty;
 }
 
 .ingredients {

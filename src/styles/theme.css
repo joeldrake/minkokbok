@@ -378,7 +378,7 @@ html {
   -webkit-touch-callout: none;
 }
 
-/* Notch, Dynamic Island och hemindikator. Sidhuvudet ligger under statusfältet (black-translucent). */
+/* Notch, Dynamic Island och hemindikator. */
 wa-page::part(header),
 .app-shell-header {
   padding-block-start: env(safe-area-inset-top, 0px);
@@ -440,20 +440,6 @@ wa-page:has(> [slot='footer']) > main {
 
   wa-page > [slot='footer'] {
     padding: var(--wa-space-l) var(--wa-space-m);
-  }
-}
-
-/*
- * Installerad på hemskärmen: ingen dra-för-att-ladda-om (Android), så att appen inte laddas om
- * av misstag. iOS har ingen sådan, och där skulle regeln bara ta bort gummibandsstudsen, som hör
- * till känslan. -webkit-touch-callout finns bara i iOS Safari.
- */
-@media (display-mode: standalone), (display-mode: fullscreen) {
-  @supports not (-webkit-touch-callout: none) {
-    html,
-    body {
-      overscroll-behavior-y: none;
-    }
   }
 }
 

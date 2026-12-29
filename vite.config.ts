@@ -1,21 +1,7 @@
 import { defineConfig, type Plugin } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { VitePWA } from 'vite-plugin-pwa';
-import { splashScreens } from './scripts/pwa-assets.ts';
 import { logoSvg } from './src/theme/logo.ts';
-
-/** iOS startskärmar: en <link> per skärmstorlek. Bilderna skapas med `npm run pwa-assets`. */
-function appleSplashScreens(): Plugin {
-  return {
-    name: 'apple-splash-screens',
-    transformIndexHtml: () =>
-      splashScreens().map(({ href, media }) => ({
-        tag: 'link',
-        attrs: { rel: 'apple-touch-startup-image', href, media },
-        injectTo: 'head',
-      })),
-  };
-}
 
 /** Logotypen i index.htmls statiska skal, samma som BrandLogo.vue ritar. */
 function appShellLogo(): Plugin {
@@ -39,7 +25,6 @@ export default defineConfig({
         },
       },
     }),
-    appleSplashScreens(),
     appShellLogo(),
     // Service worker: appen startar utan nät (recepten finns redan lokalt via Dexie).
     // Ny version installeras i bakgrunden och aktiveras när man trycker Uppdatera, se UpdatePrompt.vue.
@@ -49,7 +34,6 @@ export default defineConfig({
       // Manifestet finns redan i public/
       manifest: false,
       workbox: {
-        // Startskärmarna (flera MB) behövs bara vid installation och tas inte med
         globPatterns: ['**/*.{js,css,html,svg,woff2}', 'icons/*.png', 'apple-touch-icon.png', 'manifest.webmanifest'],
         navigateFallback: '/index.html',
         // Workern svarar på dessa, de ska alltid gå mot nätet

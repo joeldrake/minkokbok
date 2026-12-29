@@ -6,7 +6,7 @@
   "lang": "sv",
   "start_url": "/",
   "scope": "/",
-  "display": "standalone",
+  "display": "browser",
   "background_color": "#aebfa6",
   "theme_color": "#aebfa6",
   "categories": ["food", "lifestyle"],
